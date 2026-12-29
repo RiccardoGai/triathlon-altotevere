@@ -1,0 +1,538 @@
+/* Triathlon Altotevere style guide.
+   Twin of the Atletica Avis Sansepolcro website: same blues, fonts and components.
+   The logo yellow and red mark the triathlon: details only, never buttons or large backgrounds.
+
+   Tailwind CSS v4, without the "preflight" reset: the Sanity Studio shares this layout
+   and must not change. This file only holds the colours (@theme), a few base rules and
+   the components that repeat; everything else is written with Tailwind classes in the JSX. */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@theme static {
+  /* Only the site colours: no default Tailwind palette. */
+  --color-*: initial;
+  --color-white: #ffffff;
+
+  --color-blue-50: #eef4fd;
+  --color-blue-100: #d8e6fa;
+  --color-blue-200: #b0ccf4;
+  --color-blue-300: #7faaea;
+  --color-blue-400: #3c78d2; /* shirt blue: graphics, bars, big numbers */
+  --color-blue-500: #1f63cc;
+  --color-blue-600: #004dbf; /* Altotevere blue: buttons, links, bands */
+  --color-blue-700: #00378c;
+  --color-blue-800: #062b6b;
+  --color-blue-900: #0b1f4a; /* night blue: headings */
+
+  --color-gray-0: #ffffff;
+  --color-gray-50: #f6f8fb;
+  --color-gray-100: #edf1f6;
+  --color-gray-200: #dce3ec;
+  --color-gray-300: #c2ccd8;
+  --color-gray-400: #93a1b3;
+  --color-gray-500: #6a7a8f;
+  --color-gray-600: #4e5d71;
+  --color-gray-700: #394657;
+
+  --color-yellow: #f8c800; /* logo yellow: details only, text on it is blue-900 */
+  --color-red: #e01828; /* logo red: tri-bar only */
+  --color-success: #1e8c4b;
+  --color-error: #c70016;
+
+  /* Names by role: prefer these. */
+  --color-body: var(--color-gray-700);
+  --color-heading: var(--color-blue-900);
+  --color-hero: var(--color-blue-700);
+  --color-action: var(--color-blue-600);
+  --color-action-hover: var(--color-blue-700);
+  --color-line: var(--color-gray-200);
+  --color-page: var(--color-gray-50);
+
+  /* No default text sizes (text-sm, text-xl…): they also change the line height.
+     Use the exact size, e.g. text-[44px]. */
+  --text-*: initial;
+
+  --radius-box: 4px;
+  --container-content: 1280px;
+  --spacing-gutter: clamp(16px, 4vw, 32px);
+
+  /* Design breakpoints (min-width): xs 560, sm 640, md 760, lg 860, xl 1080, menu 1100. */
+  --breakpoint-*: initial;
+  --breakpoint-xs: 35rem;
+  --breakpoint-sm: 40rem;
+  --breakpoint-md: 47.5rem;
+  --breakpoint-lg: 53.75rem;
+  --breakpoint-xl: 67.5rem;
+  --breakpoint-menu: 68.75rem;
+}
+
+/* Fonts come from next/font (src/app/layout.tsx) as --font-bebas and --font-poppins. */
+@theme inline {
+  --font-display: var(--font-bebas), 'Arial Narrow', Impact, sans-serif;
+  --font-sans: var(--font-poppins), system-ui, sans-serif;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* The page behind the open photo gallery does not scroll. */
+  html:has(.lightbox[open]) {
+    overflow: hidden;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-page);
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.7;
+  }
+
+  img {
+    max-width: 100%;
+    display: block;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  summary:focus-visible {
+    outline: 3px solid var(--color-blue-400);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+}
+
+/* Components used on several pages. They live in the "components" layer,
+   so a Tailwind class on the same element always wins. */
+@layer components {
+  .wrap {
+    max-width: var(--container-content);
+    margin: 0 auto;
+    padding: 0 var(--spacing-gutter);
+  }
+
+  /* Headings: Bebas Neue, always uppercase */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    line-height: 0.98;
+    color: var(--color-heading);
+    margin: 0;
+  }
+
+  .eyebrow {
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-gray-600);
+  }
+
+  /* Ribbon with swallow-tail ends */
+  .ribbon {
+    display: inline-block;
+    padding: 7px 22px;
+    font-weight: 600;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--color-action);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 9px) 50%, 100% 100%, 0 100%, 9px 50%);
+  }
+  .ribbon--night {
+    background: var(--color-blue-900);
+  }
+  /* Race and its dates only */
+  .ribbon--event {
+    background: var(--color-yellow);
+    color: var(--color-blue-900);
+  }
+  .ribbon--white {
+    background: #fff;
+    color: var(--color-blue-900);
+  }
+
+  /* Swim, bike, run: three slanted segments under the headings */
+  .tri-bar {
+    display: flex;
+    gap: 5px;
+    margin-top: 14px;
+  }
+  .tri-bar span {
+    width: 34px;
+    height: 6px;
+    transform: skewX(-24deg);
+  }
+  .tri-bar span:nth-child(1) {
+    background: var(--color-action);
+  }
+  .tri-bar span:nth-child(2) {
+    background: var(--color-red);
+  }
+  .tri-bar span:nth-child(3) {
+    background: var(--color-yellow);
+  }
+  .tri-bar--on-blue span:nth-child(1) {
+    background: #fff;
+  }
+  /* The logo red disappears on blue */
+  .tri-bar--on-blue span:nth-child(2) {
+    background: #ff6b6b;
+  }
+
+  /* Blue over the banner photo: even on phones, where the title is on top of it; from the left on wide screens.
+     It starts 1px outside the photo, or the photo edge shows as a thin line. */
+  .hero-fade {
+    --fade: var(--color-hero);
+    position: absolute;
+    inset: 0 0 0 -1px;
+    background: linear-gradient(
+      100deg,
+      var(--fade),
+      color-mix(in srgb, var(--fade) 74%, transparent) 65%,
+      color-mix(in srgb, var(--fade) 55%, transparent)
+    );
+  }
+  @media (min-width: 47.5rem) {
+    .hero-fade {
+      background: linear-gradient(
+        90deg,
+        var(--fade),
+        color-mix(in srgb, var(--fade) 74%, transparent) 35%,
+        color-mix(in srgb, var(--fade) 22%, transparent) 85%
+      );
+    }
+    .hero-fade--tall {
+      background: linear-gradient(
+        90deg,
+        var(--fade),
+        color-mix(in srgb, var(--fade) 48%, transparent) 18%,
+        color-mix(in srgb, var(--fade) 16%, transparent) 50%
+      );
+    }
+  }
+  /* The page is wider than the photo area: fade on the right too. */
+  @media (min-width: 121rem) {
+    .hero-fade::after {
+      content: '';
+      position: absolute;
+      inset: 0 -1px 0 85%;
+      background: linear-gradient(90deg, transparent, var(--fade));
+    }
+  }
+
+  /* Menu item: yellow underline on hover and on the current page */
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    border-bottom: 3px solid transparent;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--color-blue-900);
+  }
+  .nav-link:hover,
+  .nav-link[aria-current='page'],
+  .nav-link[data-active='true'] {
+    border-color: var(--color-yellow);
+  }
+  .nav-link[aria-current='page'],
+  .nav-link[data-active='true'] {
+    color: var(--color-action);
+  }
+
+  /* Buttons */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 28px;
+    font: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 3px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+  }
+  .button--solid {
+    background: var(--color-action);
+    color: #fff;
+  }
+  .button--solid:hover {
+    background: var(--color-action-hover);
+  }
+  .button--outline {
+    background: #fff;
+    color: var(--color-blue-900);
+    border-color: var(--color-blue-900);
+  }
+  .button--outline:hover {
+    background: var(--color-blue-50);
+  }
+  .button--white {
+    background: #fff;
+    color: var(--color-blue-900);
+  }
+  .button--ghost {
+    background: transparent;
+    color: #fff;
+    border-color: #fff;
+  }
+
+  /* Tab to choose between options (standings, groups, seasons) */
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 46px;
+    padding: 0 22px;
+    border-radius: 3px;
+    border: 2px solid var(--color-action);
+    background: #fff;
+    color: var(--color-action);
+    font: inherit;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+  .tab[aria-pressed='true'],
+  .tab[aria-current='page'] {
+    background: var(--color-action);
+    color: #fff;
+  }
+
+  #contenuto [id] {
+    scroll-margin-top: 108px;
+  }
+  @media (width < 40rem) {
+    .tab {
+      min-height: 44px;
+      padding: 0 11px;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+  }
+  /* Sections */
+  .section {
+    padding-top: clamp(36px, 5vw, 72px);
+  }
+  .section__title {
+    font-size: clamp(34px, 4vw, 48px);
+    margin-top: 14px;
+  }
+
+  .panel {
+    background: #fff;
+    padding: clamp(20px, 3vw, 30px);
+    border-radius: var(--radius-box);
+    border-top: 5px solid var(--color-action);
+  }
+  .panel--blue {
+    background: var(--color-action);
+    color: #fff;
+    border-top: 0;
+  }
+  .panel--blue .display {
+    color: #fff;
+  }
+
+  .empty-state {
+    margin-top: 20px;
+    padding: 36px;
+    border: 2px dashed var(--color-gray-400);
+    border-radius: var(--radius-box);
+    text-align: center;
+  }
+
+  /* Search field */
+  .search-input {
+    font: inherit;
+    font-size: 17px;
+    padding: 0 18px;
+    height: 54px;
+    border: 2px solid var(--color-action);
+    border-radius: 3px;
+    background: #fff;
+    color: var(--color-body);
+    width: 100%;
+  }
+  .field-label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    color: var(--color-blue-900);
+  }
+
+  /* News card */
+  .news-card {
+    display: block;
+    background: #fff;
+    border-radius: var(--radius-box);
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+  }
+  .news-card:hover {
+    border-color: var(--color-action);
+  }
+  .news-card__photo {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    background: var(--color-blue-100);
+    overflow: hidden;
+  }
+  .news-card__photo img {
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+  .news-card:hover .news-card__photo img {
+    transform: scale(1.04);
+  }
+  .news-card__body {
+    padding: 20px 22px 26px;
+  }
+  .news-card__date {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--color-action);
+  }
+  .news-card h3 {
+    font-size: 34px;
+    margin-top: 8px;
+  }
+  .news-card__summary {
+    margin: 8px 0 0;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  /* Text written in the Studio (articles, pages, regulations):
+     the HTML comes from Sanity, so it is styled per element. */
+  .rich-text {
+    overflow-wrap: anywhere;
+    font-size: clamp(16px, 2vw, 18px);
+  }
+  .rich-text h2,
+  .rich-text h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-transform: uppercase;
+    color: var(--color-heading);
+    line-height: 1;
+  }
+  .rich-text h2 {
+    font-size: clamp(34px, 4vw, 40px);
+    margin: 40px 0 0;
+  }
+  .rich-text h3 {
+    font-size: 32px;
+    margin: 32px 0 0;
+  }
+  .rich-text h4 {
+    margin: 24px 0 0;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--color-heading);
+  }
+  .rich-text > :first-child {
+    margin-top: 0;
+  }
+  .rich-text ul,
+  .rich-text ol {
+    margin: 14px 0 0;
+    padding-left: 22px;
+  }
+  .rich-text li {
+    margin-top: 6px;
+  }
+  .rich-text blockquote {
+    margin: 24px 0 0;
+    padding: 18px 22px;
+    border-left: 5px solid var(--color-yellow);
+    background: var(--color-blue-50);
+  }
+  .rich-text hr {
+    margin: 40px 0 0;
+    border: 0;
+    border-top: 1px solid var(--color-line);
+  }
+  .rich-text a.button {
+    margin-top: 20px;
+    text-decoration: none;
+  }
+  .rich-text a.button--solid {
+    color: #fff;
+  }
+  .rich-text a.button--outline {
+    color: var(--color-blue-900);
+  }
+  .rich-text p {
+    margin: 14px 0 0;
+  }
+  .rich-text a {
+    color: var(--color-action);
+    text-decoration: underline;
+  }
+  .rich-text--on-blue,
+  .rich-text--on-blue h2,
+  .rich-text--on-blue h3,
+  .rich-text--on-blue a {
+    color: #fff;
+  }
+  .rich-text figure {
+    margin: 32px 0 0;
+  }
+  .rich-text figcaption,
+  .caption {
+    font-size: 13px;
+    color: var(--color-gray-600);
+    margin-top: 8px;
+  }
+  .lead {
+    margin: 0;
+    font-size: 22px;
+    line-height: 1.6;
+    font-weight: 500;
+    color: var(--color-heading);
+  }
+}
