@@ -196,8 +196,40 @@ const membership = defineType({
   name: 'sezioneQuote',
   title: 'Quote di tesseramento',
   type: 'object',
-  description: 'Prezzi, istruzioni e moduli arrivano dal sito dell’Atletica Avis. Si modificano lì, in "Tesseramento".',
-  fields: [title, subtitle],
+  description:
+    'Prezzi, istruzioni e moduli arrivano dal sito dell’Atletica Avis. Si modificano lì, in "Tesseramento". Qui si aggiungono solo le quote del triathlon che lì non ci sono.',
+  fields: [
+    title,
+    subtitle,
+    defineField({
+      name: 'quoteAggiuntive',
+      title: 'Quote solo del triathlon',
+      type: 'array',
+      description: 'Compaiono dopo le quote dell’atletica. Non ripetere qui quelle che ci sono già.',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'quotaAggiuntiva',
+          title: 'Quota',
+          fields: [
+            defineField({ name: 'nome', title: 'Nome', type: 'string', validation: (r) => r.required() }),
+            defineField({
+              name: 'prezzo',
+              title: 'Prezzo in euro',
+              type: 'number',
+              validation: (r) => r.required().min(0),
+            }),
+            defineField({ name: 'nota', title: 'Nota', type: 'string' }),
+          ],
+          preview: {
+            select: { title: 'nome', price: 'prezzo' },
+            prepare: ({ title, price }) => ({ title: `${title ?? 'Quota'} · ${price ?? 0} €` }),
+          },
+        }),
+      ],
+    }),
+    richTextField('avviso', 'Riquadro sotto le quote'),
+  ],
   preview: preview('Quote di tesseramento', 'titolo'),
 })
 

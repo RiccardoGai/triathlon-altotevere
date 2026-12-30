@@ -337,7 +337,15 @@ export function Sections({ sections }: { sections: Section[] }) {
   return sections.map((section) => {
     if (section._type === 'sezioneGriglia') return <Grid key={section._key} section={section} />
     if (section._type === 'sezioneQuote')
-      return <MembershipSection key={section._key} title={section.titolo} subtitle={section.sottotitolo} />
+      return (
+        <MembershipSection
+          key={section._key}
+          title={section.titolo}
+          subtitle={section.sottotitolo}
+          extraPrices={section.quoteAggiuntive}
+          notice={section.avviso}
+        />
+      )
     return (
       <section key={section._key} className="wrap section">
         <Content section={section} />

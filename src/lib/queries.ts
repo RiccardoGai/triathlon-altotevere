@@ -29,7 +29,11 @@ export type Section =
   | Base<'sezioneContatti'>
   | (Base<'sezioneModuloContatti'> & { sottotitolo?: string })
   | (Base<'sezionePdf'> & { documenti?: { _key: string; titolo: string; url?: string; size?: number }[] })
-  | (Base<'sezioneQuote'> & { sottotitolo?: string })
+  | (Base<'sezioneQuote'> & {
+      sottotitolo?: string
+      quoteAggiuntive?: { name: string; price: number; note?: string }[]
+      avviso?: RichTextValue
+    })
   | (Base<'sezioneNewsInEvidenza'> & { numero?: number; inPrimoPiano?: (NewsSummary | null)[] })
   | Base<'sezioneElencoNews'>
   | (Base<'sezioneGriglia'> & { colonne?: { _key: string; larghezza?: number; contenuto?: Section[] }[] })
@@ -82,6 +86,10 @@ const section = `
   _type in ["sezioneApertura", "sezioneTesto"] => {"testo": testo${richText}},
   _type == "sezioneApertura" => {"pulsanti": pulsanti[]{${button}}},
   _type in ["sezioneApertura", "sezioneVideo"] => {"videoUrl": video.asset->url},
+  _type == "sezioneQuote" => {
+    "quoteAggiuntive": quoteAggiuntive[defined(nome) && defined(prezzo)]{"name": nome, "price": prezzo, "note": nota},
+    "avviso": avviso${richText}
+  },
   _type == "sezionePdf" => {"documenti": documenti[]{_key, titolo, "url": file.asset->url, "size": file.asset->size}},
   _type == "sezioneNewsInEvidenza" => {"inPrimoPiano": inPrimoPiano[]->{${news}}}`
 

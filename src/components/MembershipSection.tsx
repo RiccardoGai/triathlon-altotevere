@@ -1,7 +1,8 @@
+import type { ComponentProps } from 'react'
 import { fetchMembership } from '@/lib/membership'
 import { getSettings } from '@/lib/queries'
 import { ContactLinks } from './ContactLinks'
-import { PriceCards } from './PriceCards'
+import { PriceCards, type Price } from './PriceCards'
 import { RichText } from './RichText'
 import { TriBar } from './TriBar'
 
@@ -19,8 +20,16 @@ function List({ title, items }: { title: string; items: string[] }) {
   )
 }
 
+type Props = {
+  title?: string
+  subtitle?: string
+  /** Prices that exist only for the triathlon club, from this website's Studio. */
+  extraPrices?: Price[] | null
+  notice?: ComponentProps<typeof RichText>['value'] | null
+}
+
 /** Prices, documents and forms, read live from the Atletica Avis website. Without them, only the contacts. */
-export async function MembershipSection({ title, subtitle }: { title?: string; subtitle?: string }) {
+export async function MembershipSection({ title, subtitle, extraPrices, notice }: Props) {
   const [membership, settings] = await Promise.all([fetchMembership(), getSettings()])
   return (
     <section className="wrap section">
@@ -30,8 +39,13 @@ export async function MembershipSection({ title, subtitle }: { title?: string; s
       {membership ? (
         <>
           <div className="mt-8">
-            <PriceCards prices={membership.prices} />
+            <PriceCards prices={[...membership.prices, ...(extraPrices ?? [])]} />
           </div>
+          {notice?.length ? (
+            <div className="panel rich-text mt-6">
+              <RichText value={notice} />
+            </div>
+          ) : null}
           <div className="mt-8 grid items-start gap-6 lg:grid-cols-3">
             <article className="rich-text min-w-0 lg:col-span-2">
               <h2>Documenti e invio</h2>
